@@ -17,16 +17,17 @@ Nach einem Klick auf die Betriebsstelle werden weitere Details angezeigt.
 
 ## To Do
 
-- [ ] https://railquery.de/RFLW übernimmt nicht das zweispaltige Design, weil die Koordinaten fehlen
-- [ ] SEO-Optimierung
-- [x] Mehr Infos aus StaDa darstellen (z.B. Öffnungszeiten)
+- [x] https://railquery.de/RFLW übernimmt nicht das zweispaltige Design, weil die Koordinaten fehlen
+- [x] SEO-Optimierung
+- [ ] Umstieg auf neue OpenStation API
+- [ ] RegioStar17-Einklassifizierung darstellen
 - [ ] Öffnungszeiten Mobility Service anzeigen
 - [ ] Erklärung der Bahnhofs- und Preiskategorien
 - [ ] OpenRailwayMap-Karte mit allen Bahnhöfen in Deutschland auf die Startseite
 - [ ] Accordion zu Bahnhofs- und Preiskategorie, 3-S-Zentrale und Fahrplanzentrale hinzufügen
-- [ ] Infrastrukturregister anbinden (über Koordinaten sollte das möglich sein)
-- [ ] Link zur [Abfahrtstafel](https://iris.noncd.db.de) ausblenden wenn nicht verfügbar
-- [ ] Link zu FAQ einfügen
+- [x] Infrastrukturregister anbinden (über Koordinaten sollte das möglich sein)
+- [x] Link zur [Abfahrtstafel](https://iris.noncd.db.de) ausblenden wenn nicht verfügbar
+- [x] Link zu FAQ einfügen
 - [ ] Captcha für Abfragen einfügen
 - [ ] [FaSta](https://developers.deutschebahn.com/db-api-marketplace/apis/product/fasta) anbinden.
 - [ ] ÖBB-Betriebsstellen hinzufügen
