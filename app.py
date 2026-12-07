@@ -23,7 +23,6 @@ from markdown import markdown
 
 load_dotenv(dotenv_path='.env')
 
-DATE = getenv('DATE', None)
 ANALYTICS_TAG = getenv('ANALYTICS_TAG')
 TAG_MANAGER_TAG = getenv('TAG_MANAGER_TAG')
 ADSENSE_CLIENT = getenv('ADSENSE_CLIENT')
@@ -69,6 +68,25 @@ def get_db_connection(database='betriebsstellen.db'):
     return connection
 
 
+def get_data_date(database='betriebsstellen.db'):
+    """Read the date of the data set, which load_database.py stores in the metadata table.
+    Falls back to the DATE environment variable (older setups).
+    :returns: Date as string (dd.mm.yyyy) or None"""
+    try:
+        conn = sqlite3.connect(database)
+        try:
+            row = conn.execute("SELECT value FROM metadata WHERE key = 'DATE'").fetchone()
+        finally:
+            conn.close()
+        if row and row[0]:
+            return row[0]
+    except sqlite3.OperationalError:
+        pass  # metadata table not created yet (database loaded by an older load_database.py)
+    except sqlite3.Error as e:
+        print("Fehler beim Lesen des Datenstands:", e)
+    return getenv('DATE')
+
+
 def get_changelog(filename):
     """Read the changelog in a defined location to display if on the landing page
     :returns: Changelog as markdown"""
@@ -81,7 +99,7 @@ def get_changelog(filename):
 
 @app.route('/')
 def index():
-    return render_template('index.html', date=DATE, ANALYTICS_TAG=ANALYTICS_TAG, TAG_MANAGER_TAG=TAG_MANAGER_TAG,
+    return render_template('index.html', date=get_data_date(), ANALYTICS_TAG=ANALYTICS_TAG, TAG_MANAGER_TAG=TAG_MANAGER_TAG,
                            ADSENSE_CLIENT=ADSENSE_CLIENT, mail=mail_impressum, changelog=get_changelog("changelog.md"))
 
 
@@ -579,31 +597,30 @@ def details(code):
                            code=code, result=result, date=date, art=art, region=region, sonderart=sonderart,
                            betriebsstellen=betriebsstellen, betriebszustaende=betriebszustände, stada_data=stada,
                            stada_points=stada_points, stada_coords=stada_coords,
-                           date_db=DATE, ANALYTICS_TAG=ANALYTICS_TAG, TAG_MANAGER_TAG=TAG_MANAGER_TAG,
+                           date_db=get_data_date(), ANALYTICS_TAG=ANALYTICS_TAG, TAG_MANAGER_TAG=TAG_MANAGER_TAG,
                            ADSENSE_CLIENT=ADSENSE_CLIENT)
 
 
+# No @cache.cached here: send_from_directory returns a response holding an open file handle (BufferedReader),
+# which the cache backend cannot pickle. Browser caching via max_age is used instead.
 @app.route("/robots.txt")
-@cache.cached(timeout=300)
 def robots():
-    return send_from_directory(app.static_folder, "robots.txt")
+    return send_from_directory(app.static_folder, "robots.txt", max_age=300)
 
 
 @app.route("/ads.txt")
-@cache.cached(timeout=300)
 def ads():
-    return send_from_directory(app.static_folder, "ads.txt")
+    return send_from_directory(app.static_folder, "ads.txt", max_age=300)
 
 
 @app.route("/favicon.ico")
-@cache.cached(timeout=86400)
 def favicon():
-    return send_from_directory(app.static_folder, "img/favicon.ico")
+    return send_from_directory(app.static_folder, "img/favicon.ico", max_age=86400)
 
 
 @app.errorhandler(404)
 def page_not_found(e):
-    return render_template("404.html", date=DATE, error=e, ANALYTICS_TAG=ANALYTICS_TAG,
+    return render_template("404.html", date=get_data_date(), error=e, ANALYTICS_TAG=ANALYTICS_TAG,
                            TAG_MANAGER_TAG=TAG_MANAGER_TAG, ADSENSE_CLIENT=ADSENSE_CLIENT), 404
 
 

@@ -6,7 +6,6 @@ from dotenv import load_dotenv
 from datetime import datetime
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from dotenv import set_key
 
 # Nur wenn die Umgebungsvariable nicht gesetzt ist, wird die .env-Datei geladen (für lokale Entwicklung)
 if not getenv('BASEDATA_URL'):
@@ -95,11 +94,19 @@ def load_data_to_db(file_path, sheet_name, database_name='betriebsstellen.db'):
     print("Daten wurden erfolgreich in die SQLite-Datenbank importiert.")
 
 
-# Stand-Variable in .env-Datei schreiben
-def write_to_env(stand):
-    set_key(dotenv_path='.env', key_to_set="DATE", value_to_set=stand)
+# Stand der Daten in der Datenbank speichern.
+# Frueher wurde das Datum per set_key in die .env geschrieben. Im Container ist die .env aber als einzelne Datei
+# gemountet; set_key ersetzt die Datei per rename, was bei einem Datei-Bind-Mount fehlschlaegt.
+def write_stand_to_db(stand, database_name='betriebsstellen.db'):
+    conn = sqlite3.connect(database_name)
+    try:
+        conn.execute("CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT)")
+        conn.execute("INSERT OR REPLACE INTO metadata (key, value) VALUES ('DATE', ?)", (stand,))
+        conn.commit()
+    finally:
+        conn.close()
 
-    print("Stand-Variable erfolgreich in .env-Datei geschrieben.")
+    print("Stand der Daten erfolgreich in der Datenbank gespeichert.")
 
 
 if __name__ == "__main__":
@@ -113,8 +120,8 @@ if __name__ == "__main__":
         # Daten in die Datenbank laden
         load_data_to_db(local_file, sheet_name)
 
-        # Stand-Variable in .env-Datei schreiben
-        write_to_env(stand)
+        # Stand der Daten in der Datenbank speichern
+        write_stand_to_db(stand)
 
         print(f"Script erfolgreich abgeschlossen. Stand der Daten: {stand}")
     except Exception as e:

@@ -1,3 +1,7 @@
+#### 07.12.2026
+- Lesbarkeit der Startseite auf mobilen Geräten optimiert.
+- Bugfixes im Caching
+
 #### 26.11.2026
 - API-Calls für die Suche optimiert
 - Kleinere Bug-Fixes

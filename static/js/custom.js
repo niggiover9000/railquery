@@ -12,6 +12,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
         let debounceTimer;
 
+        // Markiert die Seite als "Suche aktiv", solange das Suchfeld fokussiert ist oder Ergebnisse angezeigt werden.
+        // Per CSS wird damit auf kleinen Displays das Accordion auf der Startseite ausgeblendet.
+        function updateSearchActive() {
+            const active = document.activeElement === searchInput || resultsList.children.length > 0;
+            document.body.classList.toggle('search-active', active);
+        }
+
+        searchInput.addEventListener('focus', updateSearchActive);
+        searchInput.addEventListener('blur', updateSearchActive);
+        new MutationObserver(updateSearchActive).observe(resultsList, {childList: true});
+
         function openTopResultIfAvailable() {
             const firstLink = resultsList.querySelector('li a[href]');
             if (!firstLink) {
