@@ -34,6 +34,36 @@
                 display: none;
             }
         }
+
+        /* Das Accordion darf nie hoeher werden als der Platz unterhalb des Suchfelds.
+           --accordion-max / --accordion-body-max werden per JS (siehe unten) gesetzt. */
+        #infoAccordion {
+            max-height: var(--accordion-max, 60vh);
+            overflow-y: auto;
+        }
+
+        #infoAccordion .accordion-body {
+            max-height: var(--accordion-body-max, 50vh);
+            overflow-y: auto;
+        }
+
+        /* Kompakter Changelog: kein ueberfluessiger Leerraum zwischen den Eintraegen */
+        .changelog h4 {
+            margin: .75rem 0 .25rem;
+        }
+
+        .changelog h4:first-child {
+            margin-top: 0;
+        }
+
+        .changelog ul {
+            margin-bottom: .25rem;
+            padding-left: 1.25rem;
+        }
+
+        .changelog p {
+            margin-bottom: .25rem;
+        }
     </style>
 
     <div id="searchArea">
@@ -50,7 +80,7 @@
                     </button>
                 </h2>
                 <div id="collapse1" class="accordion-collapse collapse" data-bs-parent="#accordion">
-                    <div class="accordion-body overflow-auto" style="white-space: pre-wrap; overflow-wrap: anywhere; max-height: 60vh;">
+                    <div class="accordion-body changelog" style="overflow-wrap: anywhere;">
                         {{ changelog | safe if changelog else 'Keine Updates vorhanden.' }}
                         <h4>Fragen / Anregungen / Bugs</h4>
                         Gerne eine <a href="mailto:{{ mail }}">Mail</a> an mich senden.
@@ -100,6 +130,38 @@
     </div>
 </div>
 
+<script>
+    // Begrenzt die Hoehe des fixierten Accordions auf den Platz zwischen Suchfeld und unterem Bildschirmrand,
+    // damit es das Suchfeld beim Aufklappen nie verdeckt.
+    (function () {
+        const accordion = document.getElementById('infoAccordion');
+        const searchInput = document.getElementById('searchInput');
+        if (!accordion || !searchInput) return;
+        const GAP = 16;
+
+        function fitAccordion() {
+            const viewport = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+            const anchor = searchInput.closest('.input-group') || searchInput;
+            const available = Math.max(0, viewport - anchor.getBoundingClientRect().bottom - GAP);
+
+            let headers = 0;
+            accordion.querySelectorAll('.accordion-header').forEach(h => headers += h.offsetHeight);
+            // Rahmen der accordion-items grob mit einrechnen
+            headers += accordion.querySelectorAll('.accordion-item').length + 2;
+
+            accordion.style.setProperty('--accordion-max', available + 'px');
+            accordion.style.setProperty('--accordion-body-max', Math.max(0, available - headers) + 'px');
+        }
+
+        fitAccordion();
+        window.addEventListener('resize', fitAccordion);
+        window.addEventListener('orientationchange', fitAccordion);
+        window.addEventListener('scroll', fitAccordion, {passive: true});
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', fitAccordion);
+        accordion.addEventListener('show.bs.collapse', fitAccordion);
+        window.addEventListener('load', fitAccordion);
+    })();
+</script>
 
 </body>
 </html>
